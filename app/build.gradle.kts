@@ -6,13 +6,17 @@ plugins {
 
 android {
     namespace = "com.chilly.derootify"
-    compileSdk = 35
+    // kadb-android requires compileSdk 37+ (see root build.gradle.kts comment on the
+    // AGP version bump this forced). targetSdk is bumped alongside it, since AGP/the
+    // Play-adjacent tooling generally expects targetSdk to track compileSdk closely;
+    // this does not change minSdk, so device compatibility (Quest 2 and up) is unaffected.
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.chilly.derootify"
         // API 29 (Android 10) covers the oldest supported headset (Quest 2 / hollywood).
         minSdk = 29
-        targetSdk = 35
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0.0"
 
@@ -84,7 +88,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.6")
     implementation("androidx.activity:activity-compose:1.9.2")
 
-    val composeBom = platform("androidx.compose:compose-bom:2024.09.03")
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
     androidTestImplementation(composeBom)
     implementation("androidx.compose.ui:ui")
