@@ -120,7 +120,11 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
-    testImplementation("io.mockk:mockk:1.13.12")
+    // 1.13.12 fails at test runtime against Kotlin 2.5.0 with
+    // "io.mockk.MockKException: Failed matching mocking signature" — its bytecode-level
+    // matcher detection predates this Kotlin compiler's lambda codegen. 1.14.13 is
+    // current and tested against newer Kotlin versions.
+    testImplementation("io.mockk:mockk:1.14.13")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
     debugImplementation("androidx.compose.ui:ui-tooling")
