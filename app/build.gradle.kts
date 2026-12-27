@@ -114,12 +114,18 @@ dependencies {
     // https://github.com/flyfishxu/Kadb
     implementation("com.flyfishxu:kadb:2.1.5")
     implementation("org.conscrypt:conscrypt-android:2.5.2")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    // 1.8.1 (mid-2024) predates Kotlin 2.5.0's compiler by a long way. JetBrains'
+    // own Kotlin 2.5.0 compatibility notes name 1.11.0 as the coroutines version
+    // built against it; mismatched suspend/continuation bytecode between an old
+    // coroutines runtime and a much newer Kotlin compiler is a very plausible cause
+    // of MockK's coEvery call interception miscounting arguments (the
+    // "Failed matching mocking signature" failures), independent of matcher style.
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
     implementation("com.google.code.gson:gson:2.11.0")
 
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     // 1.13.12 fails at test runtime against Kotlin 2.5.0 with
     // "io.mockk.MockKException: Failed matching mocking signature" — its bytecode-level
     // matcher detection predates this Kotlin compiler's lambda codegen. 1.14.13 is
