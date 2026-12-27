@@ -10,7 +10,14 @@ android {
     // AGP version bump this forced). targetSdk is bumped alongside it, since AGP/the
     // Play-adjacent tooling generally expects targetSdk to track compileSdk closely;
     // this does not change minSdk, so device compatibility (Quest 2 and up) is unaffected.
+    //
+    // Google now publishes API 37 as minor-versioned platforms (android-37.0, 37.1,
+    // 37.2, ...), and compileSdk alone (a plain Int) only ever selects the .0 revision.
+    // The Compose BOM's 1.13.1 artifacts declare in their own AAR metadata that they
+    // require compileSdk 37.1 or later, so compileSdkMinor must be set explicitly too
+    // (the CI workflow installs the matching "platforms;android-37.2" package).
     compileSdk = 37
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "com.chilly.derootify"
