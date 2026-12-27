@@ -52,12 +52,15 @@ jobs:
 
       # compileSdk 37 and build-tools 36.0.0 per AGP 9.5's compatibility table
       # (kadb-android's AAR metadata is what forced compileSdk up to 37 — see the
-      # comment on the AGP version in build.gradle.kts).
+      # comment on the AGP version in build.gradle.kts). Google publishes API 37 as
+      # minor-versioned platform packages (android-37.0, android-37.1, ...) rather
+      # than a bare "android-37" package id, unlike older API levels — using the bare
+      # id returns "Warning: Failed to find package 'platforms;android-37'".
       - name: Install required SDK platform and build-tools
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
             "platform-tools" \
-            "platforms;android-37" \
+            "platforms;android-37.0" \
             "build-tools;36.0.0"
 
       - name: Generate Gradle wrapper
