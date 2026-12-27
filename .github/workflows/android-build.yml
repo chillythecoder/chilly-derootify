@@ -33,10 +33,12 @@ jobs:
       # in). gradle/actions/setup-gradle installs a specific Gradle version directly,
       # and the next step uses that `gradle` to generate a real wrapper so every build
       # step after this one, and every local build, can use ./gradlew as normal.
+      # AGP 9.5's own compatibility table lists Gradle 9.6.0 as both its minimum and
+      # default version, so this must track the AGP bump in build.gradle.kts.
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.9"
+          gradle-version: "9.6.0"
 
       # ubuntu-latest runners already ship a working Android SDK (cmdline-tools,
       # platform-tools, etc.) under $ANDROID_HOME/$ANDROID_SDK_ROOT. We previously used
@@ -48,15 +50,18 @@ jobs:
       - name: Accept Android SDK licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 
+      # compileSdk 37 and build-tools 36.0.0 per AGP 9.5's compatibility table
+      # (kadb-android's AAR metadata is what forced compileSdk up to 37 — see the
+      # comment on the AGP version in build.gradle.kts).
       - name: Install required SDK platform and build-tools
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
             "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
+            "platforms;android-37" \
+            "build-tools;36.0.0"
 
       - name: Generate Gradle wrapper
-        run: gradle wrapper --gradle-version 8.9
+        run: gradle wrapper --gradle-version 9.6.0
 
       - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew
