@@ -12,6 +12,11 @@ jobs:
   build:
     name: Build, test, and package APKs
     runs-on: ubuntu-latest
+    env:
+      # The `secrets` context cannot be referenced directly inside an `if:` expression
+      # (GitHub Actions rejects that at parse time with "Unrecognized named-value:
+      # 'secrets'"). Map it to a plain env var here instead, and check env.* in `if:`.
+      HAS_RELEASE_KEYSTORE: ${{ secrets.CHILLY_RELEASE_KEYSTORE_BASE64 != '' }}
 
     steps:
       - name: Checkout repository
@@ -59,7 +64,7 @@ jobs:
         run: ./gradlew assembleDebug --stacktrace
 
       - name: Decode release keystore (if configured)
-        if: ${{ secrets.CHILLY_RELEASE_KEYSTORE_BASE64 != '' }}
+        if: ${{ env.HAS_RELEASE_KEYSTORE == 'true' }}
         env:
           KEYSTORE_B64: ${{ secrets.CHILLY_RELEASE_KEYSTORE_BASE64 }}
         run: |
@@ -67,7 +72,7 @@ jobs:
 
       - name: Build release APK
         env:
-          CHILLY_RELEASE_KEYSTORE_PATH: ${{ secrets.CHILLY_RELEASE_KEYSTORE_BASE64 != '' && format('{0}/release.keystore', runner.temp) || '' }}
+          CHILLY_RELEASE_KEYSTORE_PATH: ${{ env.HAS_RELEASE_KEYSTORE == 'true' && format('{0}/release.keystore', runner.temp) || '' }}
           CHILLY_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.CHILLY_RELEASE_KEYSTORE_PASSWORD }}
           CHILLY_RELEASE_KEY_ALIAS: ${{ secrets.CHILLY_RELEASE_KEY_ALIAS }}
           CHILLY_RELEASE_KEY_PASSWORD: ${{ secrets.CHILLY_RELEASE_KEY_PASSWORD }}
