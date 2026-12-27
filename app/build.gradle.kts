@@ -1,0 +1,113 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+android {
+    namespace = "com.chilly.derootify"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "com.chilly.derootify"
+        // API 29 (Android 10) covers the oldest supported headset (Quest 2 / hollywood).
+        minSdk = 29
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0.0"
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        // Release signing is intentionally NOT committed to the repo.
+        // GitHub Actions decodes a base64-encoded keystore from a repository secret
+        // (see .github/workflows/android-build.yml) and points to it here via env vars.
+        // If those env vars are absent (e.g. a fork building without secrets configured),
+        // the release build falls back to the debug keystore so the workflow still
+        // produces an installable, functional (if unofficially-signed) APK.
+        create("release") {
+            val storeFilePath = System.getenv("CHILLY_RELEASE_KEYSTORE_PATH")
+            if (storeFilePath != null) {
+                storeFile = file(storeFilePath)
+                storePassword = System.getenv("CHILLY_RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("CHILLY_RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("CHILLY_RELEASE_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            isMinifyEnabled = false
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            signingConfig = if (System.getenv("CHILLY_RELEASE_KEYSTORE_PATH") != null) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+}
+
+dependencies {
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.6")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.6")
+    implementation("androidx.activity:activity-compose:1.9.2")
+
+    val composeBom = platform("androidx.compose:compose-bom:2024.09.03")
+    implementation(composeBom)
+    androidTestImplementation(composeBom)
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-graphics")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.navigation:navigation-compose:2.8.1")
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
+
+    // Kadb: a Kotlin ADB client (fork/continuation of mobile-dev-inc/Dadb) that implements
+    // the wireless-debugging PAIR protocol (Kadb.pair(host, port, code)) and TLS connect,
+    // so the app can pair and connect to adbd directly without a desktop adb binary.
+    // https://github.com/flyfishxu/Kadb
+    implementation("com.flyfishxu:kadb:2.1.5")
+    implementation("org.conscrypt:conscrypt-android:2.5.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+
+    implementation("com.google.code.gson:gson:2.11.0")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
+    testImplementation("io.mockk:mockk:1.13.12")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+}

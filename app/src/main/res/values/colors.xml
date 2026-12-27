@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background_charcoal">#FF121214</color>
+    <color name="surface_black">#FF1A1A1D</color>
+    <color name="surface_elevated">#FF222226</color>
+    <color name="text_primary">#FFF5F5F7</color>
+    <color name="text_secondary">#FFA0A0A8</color>
+    <color name="accent_blue">#FF7AC1F7</color>
+    <color name="warning_red">#FFE5484D</color>
+    <color name="success_green">#FF3FB950</color>
+    <color name="amber_incomplete">#FFE3A008</color>
+</resources>
