@@ -38,8 +38,22 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # ubuntu-latest runners already ship a working Android SDK (cmdline-tools,
+      # platform-tools, etc.) under $ANDROID_HOME/$ANDROID_SDK_ROOT. We previously used
+      # android-actions/setup-android@v3 here, but that action's sdkmanager invocation
+      # tries to install the legacy "tools" package, which Google removed from the SDK
+      # repository entirely (`Warning: Failed to find package 'tools'`), so the step
+      # always fails now. Using the preinstalled SDK directly avoids that package and
+      # is also faster, since nothing extra needs to download.
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+
+      - name: Install required SDK platform and build-tools
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: Generate Gradle wrapper
         run: gradle wrapper --gradle-version 8.9
