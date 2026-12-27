@@ -41,8 +41,8 @@ jobs:
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
             "platform-tools" \
-            "platforms;android-37" \
-            "build-tools;36.0.0"
+            "platforms;android-37.0" \
+            "build-tools;37.0.0"
 
       - name: Generate Gradle wrapper
         run: gradle wrapper --gradle-version 9.6.0
@@ -105,7 +105,7 @@ jobs:
         run: |
           APK=$(find app/build/outputs/apk/release -name "*.apk" -print -quit)
           test -n "$APK"
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose "$APK"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
