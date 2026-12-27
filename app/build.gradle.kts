@@ -67,9 +67,12 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
+    // The old android.kotlinOptions { jvmTarget = "17" } DSL is deprecated in this
+    // Kotlin Gradle plugin version and now fails as a hard compiler error, not just a
+    // warning, when used ("Please migrate to the compilerOptions DSL"). It's dropped
+    // here rather than ported to kotlin.compilerOptions{}, since the Kotlin compiler's
+    // JVM target already defaults to android.compileOptions.targetCompatibility (set
+    // to 17 above), so no explicit jvmTarget setting is needed either way.
 
     buildFeatures {
         compose = true
